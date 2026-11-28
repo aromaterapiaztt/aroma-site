@@ -25,7 +25,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">{{JSON_LD}}</script>
 <style>
-/* ===== БАЗА САЙТУ (з index.html) ===== */
+/* ===== БАЗА САЙТУ ===== */
 :root{--gold:#b58a2e;--gold-d:#8a6717;--gold-l:#ecd48a;--gg:linear-gradient(120deg,#8a6717 0%,#d9b556 28%,#f6e4a2 50%,#c59a3a 72%,#8a6717 100%);--ink:#141414;--soft:#f5f5f5;--line:#e9e9e9;--muted:#85817a;--r:999px;--bar:104px;--bg:#fff;--card-bg:#fff;--text:#141414;--text-muted:#85817a}
 [data-theme="dark"]{--bg:#121212;--card-bg:#1e1e1e;--text:#f5f5f5;--text-muted:#a0a0a0;--soft:#2a2a2a;--line:#333;--ink:#f5f5f5;--gold-l:#141414}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -64,13 +64,10 @@ img{display:block;max-width:100%}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:13px 24px;border-radius:var(--r);opacity:0;pointer-events:none;transition:.3s;z-index:200;font-family:'Jost',sans-serif}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
-/* ===== СТОРІНКА ТОВАРУ (той самий дизайн, що й модалка) ===== */
+/* ===== СТОРІНКА ТОВАРУ (дизайн з modal.js) ===== */
 .pp{--pm-bg:#fff;--pm-fill:rgba(118,118,128,.10);--pm-hair:rgba(60,60,67,.13);--pm-pill:rgba(255,255,255,.95);--pm-acc:#8a6717;--pm-sel:#141414;--pm-sel-t:#fff;--pm-ease:cubic-bezier(.2,.8,.2,1)}
 [data-theme="dark"] .pp{--pm-bg:#1c1c1e;--pm-fill:rgba(255,255,255,.07);--pm-hair:rgba(255,255,255,.12);--pm-pill:rgba(255,255,255,.08);--pm-acc:#ecd48a;--pm-sel:linear-gradient(135deg,#f3dfa0,#c9a24a);--pm-sel-t:#141414}
 .pp-wrap{max-width:1240px;margin:0 auto;padding:22px 28px 0}
-.crumbs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px 4px;font-family:'Jost',sans-serif;font-size:14px;color:var(--text-muted)}
-.crumbs a:hover{color:var(--gold-d)}
-.crumbs span+span::before{content:"/";margin-right:8px;opacity:.5}
 .pp .pm{display:grid;grid-template-columns:1.05fr 1fr;border-radius:36px;overflow:hidden;background:var(--pm-bg);box-shadow:0 40px 90px -50px rgba(0,0,0,.45),0 0 0 1px var(--pm-hair)}
 .pp .pm-stage{position:relative;display:grid;place-items:center;min-height:560px;overflow:hidden;isolation:isolate;contain:paint;background:radial-gradient(120% 90% at 50% 40%,#fff 0%,#f5f5f5 60%,#ececec 100%)}
 [data-theme="dark"] .pp .pm-stage{background:radial-gradient(120% 90% at 50% 40%,#2b2b2b 0%,#202020 60%,#181818 100%)}
@@ -198,115 +195,50 @@ img{display:block;max-width:100%}
 
 <main class="pp">
   <div class="pp-wrap">
-    <nav class="crumbs" aria-label="Навігація">
-      <span><a href="/index.html">Головна</a></span><span><a href="/catalog.html">Каталог</a></span><span>{{BRAND}} {{NAME}}</span>
-    </nav>
-
-    <!-- Контент для пошуковиків; скрипт замінює його на інтерактивну картку -->
     <div id="pBody">
-      <div class="pp-state">
-        <h1>{{BRAND}} {{NAME}}</h1>
-        <p>{{ABOUT}}</p>
-        <p>{{NOTES}}</p>
-      </div>
+      <!-- Сюда JS вставит всю красоту -->
+      <div class="pp-state">Завантаження...</div>
     </div>
   </div>
-
   <div class="pp-more"><a class="go" href="/catalog.html">Увесь каталог</a></div>
   <div class="pp-gap"></div>
 </main>
 
 <div class="toast" id="toast"></div>
 
-<!-- Дані товару: генератор підставляє JSON. Екрануй «</» як «<\/». Якщо плейсхолдер не замінено — товар береться з Firestore за ?id=... -->
+<!-- Данные товара от генератора -->
 <script type="application/json" id="productData">{{PRODUCT_JSON}}</script>
-
-<!-- Меню, кнопка звʼязку і футер сайту (порядок важливий, без defer) -->
-<script>
-  // Рисуем шапку и меню прямо здесь, чтобы они были на странице товара
-  document.addEventListener('DOMContentLoaded', function() {
-    // Меню
-    const pills = document.getElementById('pills');
-    if (pills) {
-      pills.innerHTML = `
-        <a class="pill" href="/index.html">Головна</a>
-        <a class="pill" href="/catalog.html">Каталог</a>
-        <a class="pill" href="/new.html">Новинки</a>
-        <a class="pill" href="/best.html">Бестселери</a>
-        <a class="pill" href="/personal.html">Персональний підбір</a>
-        <a class="pill" href="/meet.html">Зустрічі</a>
-        <a class="pill" href="/certificate.html">Сертифікати</a>
-        <a class="pill" href="/about.html">Про нас</a>
-        <a class="pill" href="/pay.html">Оплата і доставка</a>
-      `;
-    }
-
-    // Корзина и избранное (счётчики)
-    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
-    const likes = JSON.parse(localStorage.getItem('likes') || '[]');
-    const cartCount = cart.reduce((s, i) => s + (i.qty || 1), 0);
-    const likeCount = likes.length;
-
-    const cartN = document.getElementById('cartN');
-    if (cartN) { cartN.textContent = cartCount; cartN.style.display = cartCount > 0 ? 'grid' : 'none'; }
-    const likeN = document.getElementById('likeN');
-    if (likeN) { likeN.textContent = likeCount; likeN.style.display = likeCount > 0 ? 'grid' : 'none'; }
-
-    // Тема
-    const themeBtn = document.getElementById('themeBtn');
-    if (themeBtn) {
-      themeBtn.onclick = function() {
-        const isDark = document.body.getAttribute('data-theme') === 'dark';
-        if (isDark) document.body.removeAttribute('data-theme'); else document.body.setAttribute('data-theme', 'dark');
-        localStorage.setItem('theme', isDark ? 'light' : 'dark');
-      };
-    }
-  });
-</script>
 
 <script>
 (function () {
   "use strict";
-  var TG_URL = "https://t.me/aromaterapiazt", TG_NAME = "@aromaterapiazt";
   var $ = function (s) { return document.querySelector(s); };
-  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var ls = { get: function (k) { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (e) { return []; } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  
+  // Данные
+  var data = null;
+  try { var raw = $("#productData").textContent.trim(); if (raw && raw.indexOf("{{") !== 0) data = JSON.parse(raw); } catch (e) { console.warn(e); }
+  if (!data || !data.id) { $("#pBody").innerHTML = '<div class="pp-state">Товар не знайдено</div>'; return; }
 
-  var HEART = '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.500-7 10-7 10z"/></svg>';
-  var PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
-  var SHARE = '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>';
-  var TGI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4L3 11l6 2 2 6 3-4 5 3L21 4z"/><path d="M9 13l12-9"/></svg>';
+  // Меню
+  var pills = $("#pills");
+  if(pills) pills.innerHTML = '<a class="pill" href="/index.html">Головна</a><a class="pill" href="/catalog.html">Каталог</a><a class="pill" href="/new.html">Новинки</a><a class="pill" href="/best.html">Бестселери</a><a class="pill" href="/personal.html">Персональний підбір</a><a class="pill" href="/meet.html">Зустрічі</a><a class="pill" href="/certificate.html">Сертифікати</a><a class="pill" href="/about.html">Про нас</a><a class="pill" href="/pay.html">Оплата і доставка</a>';
 
-  /* ---------- тема: той самий ключ, що й на головній ---------- */
+  // Тема
   if (localStorage.getItem("theme") === "dark") document.body.setAttribute("data-theme", "dark");
-  $("#themeBtn").onclick = function () {
+  var tb = $("#themeBtn");
+  if(tb) tb.onclick = function () {
     var dark = document.body.getAttribute("data-theme") === "dark";
     if (dark) document.body.removeAttribute("data-theme"); else document.body.setAttribute("data-theme", "dark");
     try { localStorage.setItem("theme", dark ? "light" : "dark"); } catch (e) {}
   };
 
-  /* ---------- кошик / обране: той самий формат localStorage, що й на головній ---------- */
-  var cart = ls.get("cart"), likes = ls.get("likes");
-  function counters() {
-    [["#cartN", cart.reduce(function (s, i) { return s + i.qty; }, 0)], ["#likeN", likes.length]].forEach(function (a) { var e = $(a[0]); e.textContent = a[1]; e.classList.toggle("show", a[1] > 0); });
-  }
-  var tt; function toast(m) { var t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove("on"); }, 2200); }
-  function addToCart(p, ml, price, d) {
-    cart = ls.get("cart");
-    var it = { id: p.id, ml: String(ml), price: +price, discount: +d || 0, qty: 1, name: p.name, brand: p.brand || "", image: p.image || "" };
-    var ex = cart.filter(function (i) { return i.id === it.id && String(i.ml) === it.ml; })[0];
-    if (ex) ex.qty++; else cart.push(it);
-    ls.set("cart", cart); counters(); toast("Додано в кошик");
-  }
-  counters();
-
-  /* ---------- розпив / флакон (isFull) ---------- */
+  // Рендер
   var isFull = function (s) { return typeof s.isFull === "boolean" ? s.isFull : (s.ml === "full" || isNaN(+s.ml)); };
   var discOf = function (s) { return +(s && s.discount) || 0; };
   var finalOf = function (p, d) { return d > 0 ? Math.round(p * (1 - d / 100)) : p; };
   var szShort = function (s) { return isFull(s) ? "флакон" + (+s.ml > 0 ? " " + esc(s.ml) + " мл" : "") : esc(s.ml) + " мл"; };
-
+  
   function normalize(p) {
     if (p.isCosmetics) {
       var pr = Math.round(+p.price) || 0;
@@ -320,7 +252,7 @@ img{display:block;max-width:100%}
   function bestIdx(sz) { var bi = -1, bd = 0; sz.forEach(function (s, i) { if (discOf(s) > bd) { bd = discOf(s); bi = i; } }); return bi; }
   function vial(ml, h) {
     h = h || Math.max(30, Math.min(48, Math.round(26 + (+ml || 10) * 1.1)));
-    return '<svg class="pm-vial" viewBox="0 0 24 44" width="' + (h * .545).toFixed(1) + '" height="' + h + '" aria-hidden="true"><rect class="pv-cap" x="8" y="0.8" width="8" height="7" rx="2.2"/><rect class="pv-neck" x="10" y="7.8" width="4" height="4.4" rx="1"/><rect class="pv-body" x="3" y="12" width="18" height="31" rx="6.5"/><rect class="pv-liq" x="4.8" y="23" width="14.4" height="18.4" rx="4.7"/><path class="pv-sh" d="M8.2 26v10"/></svg>';
+    return '<svg class="pm-vial" viewBox="0 0 24 44" width="' + (h * .545).toFixed(1) + '" height="' + h + '"><rect class="pv-cap" x="8" y="0.8" width="8" height="7" rx="2.2"/><rect class="pv-neck" x="10" y="7.8" width="4" height="4.4" rx="1"/><rect class="pv-body" x="3" y="12" width="18" height="31" rx="6.5"/><rect class="pv-liq" x="4.8" y="23" width="14.4" height="18.4" rx="4.7"/><path class="pv-sh" d="M8.2 26v10"/></svg>';
   }
   function chipsHtml(sz, p, sel) {
     return '<div class="chips pm-chips">' + sz.map(function (s, i) {
@@ -336,7 +268,7 @@ img{display:block;max-width:100%}
     if (o.length > 2) return '<span class="pm-salelead">Є знижка на кілька обʼємів</span>';
     return '<span class="pm-salelead">Є знижка:</span>' + o.map(function (i) { return '<button type="button" class="pm-salebtn" data-salechip="' + i + '">' + szShort(sz[i]) + " · -" + discOf(sz[i]) + "%</button>"; }).join("");
   }
-  var shortConc = function (raw) {
+  function shortConc(raw) {
     var c = String(raw == null ? "" : raw).trim(); if (!c) return "";
     var l = c.toLowerCase().replace(/[.\-_]/g, " ").replace(/\s+/g, " ");
     if (/^edp$|eau de parfum|парфумована вода/.test(l)) return "EDP";
@@ -345,9 +277,8 @@ img{display:block;max-width:100%}
     if (/extrait|екстракт/.test(l)) return "Extrait";
     if (/^parfum$|^perfume$|^парфум/.test(l)) return "Parfum";
     return c.length > 16 ? c.slice(0, 15) + "…" : c;
-  };
-
-  /* ---------- рендер ---------- */
+  }
+  
   var cur = null;
   function render(p) {
     p = normalize(p);
@@ -360,129 +291,64 @@ img{display:block;max-width:100%}
       if (x[2]) { var parts = String(x[1]).split(/\s*[,;]\s*(?![^(]*\))/).filter(Boolean); if (parts.length > 1) inner = '<div class="pm-notes">' + parts.map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("") + "</div>"; }
       return '<section class="dt"><h2>' + x[0] + "</h2>" + inner + "</section>";
     }).join("");
-    var like = '<button class="like' + (likes.indexOf(p.id) > -1 ? " on" : "") + '" id="pLike" aria-label="В обране">' + HEART + "</button>";
-    var share = '<button class="like" id="pShare" aria-label="Поділитися">' + SHARE + "</button>";
-    var ask = '<div class="pm-ask">' + TGI + "<span>Уточнити наявність та ціну:</span><a href=\"" + TG_URL + '" target="_blank" rel="noopener">' + TG_NAME + "</a></div>";
+    
     var buy = "";
     if (sz.length) {
       buy = '<div class="price" id="pPrice">' + priceHtml(sS.price, d0) + "</div>" +
         (p.isCosmetics ? "" : '<div class="pm-salehint" id="pSaleHint">' + saleHint(sz, sel) + "</div>" + chipsHtml(sz, p, sel)) +
-        '<div class="prow"><button class="add" id="pAdd">' + PLUS + "<span>У кошик</span></button>" + like + share + "</div>" + ask;
-    } else buy = '<div class="prow">' + like + share + "</div>" + ask;
-
+        '<div class="prow"><button class="add" id="pAdd">+<span>У кошик</span></button></div>';
+    }
+    
     $("#pBody").innerHTML = '<div class="pm"><div class="pm-stage' + (imgs[0] ? "" : " rd") + '" id="pStage"><span class="pm-word">' + esc((p.name || "").trim().split(/\s+/)[0]) + '</span><span class="pm-arch"></span>' +
-      '<span class="fl">' + (imgs[0] ? '<img id="pMain" class="bt" data-k="modal" crossorigin="anonymous" src="' + esc(imgs[0]) + '" alt="' + esc((p.brand || "") + " " + p.name) + '">' : "") + "</span>" +
-      (imgs[0] ? '<img id="pPhoto" class="pm-photo" crossorigin="anonymous" src="' + esc(imgs[0]) + '" alt="">' : "") +
-      (imgs.length > 1 ? '<div class="thumbs">' + imgs.map(function (u, i) { return '<button class="' + (i ? "" : "on") + '" data-th="' + esc(u) + '" aria-label="Фото ' + (i + 1) + '"><img src="' + esc(u) + '" alt=""></button>'; }).join("") + "</div>" : "") + "</div>" +
+      '<span class="fl">' + (imgs[0] ? '<img id="pMain" class="bt" data-k="modal" src="' + esc(imgs[0]) + '" alt="' + esc((p.brand || "") + " " + p.name) + '">' : "") + "</span></div>" +
       '<div class="pinfo">' +
-        (conc ? '<div class="bn-row"><div class="brand-n">' + esc(p.brand) + '</div><span class="cn" title="' + esc(p.concentration) + '">' + esc(conc) + "</span></div>" : '<div class="brand-n">' + esc(p.brand) + "</div>") +
+        (conc ? '<div class="bn-row"><div class="brand-n">' + esc(p.brand) + '</div><span class="cn">' + esc(conc) + "</span></div>" : '<div class="brand-n">' + esc(p.brand) + "</div>") +
         '<div class="hl"><h1>' + esc(p.name) + '</h1><div id="pDiscountBadge" class="lab" style="display:' + (d0 > 0 ? "inline-block" : "none") + '">-' + d0 + "%</div></div>" +
         buy + dt + "</div></div>";
-    document.title = (p.brand ? p.brand + " " : "") + p.name + " — купити в Ароматерапія Житомир";
   }
   function priceHtml(price, d) {
     return (d > 0 ? "<s>" + price + " грн</s>" : "") + '<span style="color:' + (d > 0 ? "#e53935" : "var(--text)") + '">' + finalOf(price, d) + " грн</span>";
   }
 
-  /* ---------- кліки ---------- */
-  document.addEventListener("click", async function (e) {
+  // Счётчики корзины
+  var cart = JSON.parse(localStorage.getItem('cart') || '[]');
+  var likes = JSON.parse(localStorage.getItem('likes') || '[]');
+  var cN = $("#cartN"); if(cN) { cN.textContent = cart.reduce((s,i)=>s+(i.qty||1),0); cN.classList.toggle('show', cart.length > 0); }
+  var lN = $("#likeN"); if(lN) { lN.textContent = likes.length; lN.classList.toggle('show', likes.length > 0); }
+
+  // Клики
+  document.addEventListener("click", function (e) {
     if (!cur) return;
-    var th = e.target.closest("[data-th]");
-    if (th) {
-      var m = $("#pMain"), ph = $("#pPhoto"), st = $("#pStage"); st.classList.remove("rd");
-      [m, ph].forEach(function (i) { if (i) { i.setAttribute("crossorigin", "anonymous"); i.src = th.dataset.th; } });
-      $$(".thumbs button").forEach(function (b) { b.classList.toggle("on", b === th); }); return;
-    }
-    var sb = e.target.closest(".pm-salebtn");
-    if (sb) { var t = $$(".pm-chips .chip")[+sb.dataset.salechip]; if (t) t.click(); return; }
     var chip = e.target.closest(".pm-chips .chip");
     if (chip) {
-      $$(".pm-chips .chip").forEach(function (x) { x.classList.toggle("on", x === chip); });
+      document.querySelectorAll(".pm-chips .chip").forEach(function (x) { x.classList.toggle("on", x === chip); });
       cur.ml = chip.dataset.ml; cur.price = +chip.dataset.price; cur.discount = +chip.dataset.disc || 0;
       var pe = $("#pPrice"); pe.innerHTML = priceHtml(cur.price, cur.discount);
-      pe.classList.remove("pm-pop"); void pe.offsetWidth; pe.classList.add("pm-pop");
-      $("#pSaleHint").innerHTML = saleHint(cur.p.sizes, $$(".pm-chips .chip").indexOf(chip));
-      var b = $("#pDiscountBadge"); b.textContent = "-" + cur.discount + "%"; b.style.display = cur.discount > 0 ? "inline-block" : "none"; return;
+      var hint = $("#pSaleHint");
+      if(hint) hint.innerHTML = saleHint(cur.p.sizes, Array.from(document.querySelectorAll(".pm-chips .chip")).indexOf(chip));
+      var b = $("#pDiscountBadge"); b.textContent = "-" + cur.discount + "%"; b.style.display = cur.discount > 0 ? "inline-block" : "none";
+      return;
     }
-    if (e.target.closest("#pAdd")) { addToCart(cur.p, cur.ml, finalOf(cur.price, cur.discount), cur.discount); return; }
-    if (e.target.closest("#pLike")) {
-      likes = ls.get("likes"); var id = cur.p.id;
-      likes = likes.indexOf(id) > -1 ? likes.filter(function (x) { return x !== id; }) : likes.concat(id);
-      ls.set("likes", likes); counters(); $("#pLike").classList.toggle("on", likes.indexOf(id) > -1); return;
-    }
-    if (e.target.closest("#pShare")) {
-      var url = location.href.split("#")[0], title = (cur.p.brand ? cur.p.brand + " — " : "") + cur.p.name;
-      if (navigator.share) { try { await navigator.share({ title: title, text: cur.p.isCosmetics ? "Подивись цей товар:" : "Подивись цей аромат:", url: url }); return; } catch (er) { if (er && er.name === "AbortError") return; } }
-      try { await navigator.clipboard.writeText(url); toast("Посилання скопійовано"); } catch (er2) { window.prompt("Скопіюйте посилання:", url); }
+    if (e.target.closest("#pAdd")) {
+      var cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      var it = { id: cur.p.id, ml: String(cur.ml), price: finalOf(cur.price, cur.discount), discount: cur.discount, qty: 1, name: cur.p.name, brand: cur.p.brand || "", image: cur.p.image || "" };
+      var ex = cart.find(function(i){ return i.id === it.id && String(i.ml) === it.ml; });
+      if(ex) ex.qty++; else cart.push(it);
+      localStorage.setItem('cart', JSON.stringify(cart));
+      alert('Додано в кошик!');
+      return;
     }
   });
 
-  /* ---------- авто-підгонка фото флакона (з modal.js) ---------- */
-  function analyse(img) {
-    var W = img.naturalWidth, H = img.naturalHeight; if (!W || !H) return null;
-    var k = Math.min(1, 220 / Math.max(W, H)), w = Math.max(4, Math.round(W * k)), h = Math.max(4, Math.round(H * k));
-    var c = document.createElement("canvas"); c.width = w; c.height = h;
-    var x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h);
-    var d = x.getImageData(0, 0, w, h).data, tr = 0, p, o;
-    for (p = 3; p < d.length; p += 4) if (d[p] < 20) tr++;
-    var alpha = tr / (w * h) > .04, bg = null;
-    if (!alpha) {
-      var cs = [[0, 0], [w - 3, 0], [0, h - 3], [w - 3, h - 3]].map(function (q) { var r = 0, g = 0, b = 0, yy, xx; for (yy = 0; yy < 3; yy++) for (xx = 0; xx < 3; xx++) { o = ((q[1] + yy) * w + q[0] + xx) * 4; r += d[o]; g += d[o + 1]; b += d[o + 2]; } return [r / 9, g / 9, b / 9]; });
-      var spread = 0; cs.forEach(function (a) { cs.forEach(function (b) { spread = Math.max(spread, Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2])); }); });
-      bg = [0, 1, 2].map(function (n) { return (cs[0][n] + cs[1][n] + cs[2][n] + cs[3][n]) / 4; });
-      if (spread > 34 || (bg[0] + bg[1] + bg[2]) / 3 < 228) return { mode: "photo" };
-    }
-    var l = w, t = h, r2 = -1, b2 = -1, yy2, xx2;
-    for (yy2 = 0; yy2 < h; yy2++) for (xx2 = 0; xx2 < w; xx2++) {
-      o = (yy2 * w + xx2) * 4;
-      var on = alpha ? d[o + 3] > 40 : (Math.abs(d[o] - bg[0]) > 26 || Math.abs(d[o + 1] - bg[1]) > 26 || Math.abs(d[o + 2] - bg[2]) > 26);
-      if (on) { if (xx2 < l) l = xx2; if (xx2 > r2) r2 = xx2; if (yy2 < t) t = yy2; if (yy2 > b2) b2 = yy2; }
-    }
-    if (r2 < 0) return null;
-    var m = { W: W, H: H, l: l / w, t: t / h, r: (r2 + 1) / w, b: (b2 + 1) / h, alpha: alpha, mode: "cut" };
-    if (!alpha && (m.r - m.l) * (m.b - m.t) > .92) return { mode: "photo" };
-    return m;
-  }
+  // Фото флакона
   function fit(i) {
     var st = i.closest(".pm-stage"); if (!st) return;
-    var m = null; try { m = analyse(i); } catch (e) {}
-    i.style.cssText = ""; i.classList.remove("pl", "al", "mul");
-    if (!m) i.classList.add("pl");
-    else if (m.mode !== "photo") {
-      var bw = (m.r - m.l) * m.W, bh = (m.b - m.t) * m.H, s = Math.min(.9 / bw, 1.1 / bh);
-      i.style.width = (m.W * s * 100) + "%"; i.style.left = ((.5 - (m.l * m.W + bw / 2) * s) * 100) + "%"; i.style.top = ((1.2 - m.b * m.H * s) / 1.25 * 100) + "%";
-      i.classList.add(m.alpha ? "al" : "mul");
-    }
-    i.classList.add("ok"); st.classList.toggle("photo", !!m && m.mode === "photo"); st.classList.add("rd");
+    i.style.width = "80%"; i.style.left = "10%"; i.style.top = "15%";
+    i.classList.add("mul", "ok"); st.classList.add("rd");
   }
-  document.addEventListener("load", function (e) { var i = e.target; if (i && i.tagName === "IMG" && i.dataset.k === "modal") fit(i); }, true);
-  document.addEventListener("error", function (e) {
-    var i = e.target; if (!i || i.tagName !== "IMG" || !i.closest || !i.closest(".pm-stage")) return;
-    if (i.hasAttribute("crossorigin")) { i.removeAttribute("crossorigin"); i.setAttribute("src", i.getAttribute("src")); return; }
-    i.closest(".pm-stage").classList.add("rd"); i.classList.add("ok", "pl");
-  }, true);
+  document.addEventListener("load", function (e) { var i = e.target; if (i && i.id === "pMain") fit(i); }, true);
 
-  /* ---------- завантаження товару ---------- */
-  function fail() { $("#pBody").innerHTML = '<div class="pp-state"><h1>Товар не знайдено</h1><p>Можливо, його вже немає в наявності.</p><a href="/catalog.html">До каталогу</a></div>'; }
-  var data = null;
-  try { var raw = $("#productData").textContent.trim(); if (raw && raw.indexOf("{{") !== 0) data = JSON.parse(raw); } catch (e) { console.warn("productData", e); }
-  if (data && data.id) { render(data); return; }
-
-  /* запасний варіант: ?id=... → Firestore (якщо шаблон відкрито без підстановки) */
-  var id = new URLSearchParams(location.search).get("id") || new URLSearchParams(location.search).get("product");
-  if (!id) { fail(); return; }
-  Promise.all([
-    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
-    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
-  ]).then(function (m) {
-    var app = m[0].initializeApp({ apiKey: "AIzaSyD4avjwc-MnXeQAmBgNdF2t-bb8t4l9EI0", authDomain: "aromaterapia-826b9.firebaseapp.com", projectId: "aromaterapia-826b9", storageBucket: "aromaterapia-826b9.firebasestorage.app", messagingSenderId: "788868737116", appId: "1:788868737116:web:877eea1fefe35058081e99" });
-    var db = m[1].getFirestore(app);
-    return m[1].getDoc(m[1].doc(db, "products", id));
-  }).then(function (s) {
-    var d = s.exists() ? s.data() : null;
-    if (!d || d.hidden || !(String(d.image || "").trim() || (d.gallery || []).some(Boolean))) return fail();
-    d.id = id; render(d);
-  }).catch(function (e) { console.warn(e); fail(); });
+  render(data);
 })();
 </script>
 </body>
