@@ -2060,7 +2060,9 @@ const PM = ProductModal.init({
   addToCart, toast, openEl, closeEl
 });
 function card(p){ return PM.card(p); }
-function openProduct(id, ev){ return PM.open(id, ev); }
+function openProduct(id, ev) {
+  window.location.href = '/product.html?product=' + id; 
+}
 
 /* ===== Головна: кеш миттєво → свіжі дані з раннього запиту (або SDK) → без стрибків верстки ===== */
 const HP = window.__hp || {LIM:12,cache:{},pre:{},save(){}};
