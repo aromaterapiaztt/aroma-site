@@ -68,6 +68,9 @@ img{display:block;max-width:100%}
 .pp{--pm-bg:#fff;--pm-fill:rgba(118,118,128,.10);--pm-hair:rgba(60,60,67,.13);--pm-pill:rgba(255,255,255,.95);--pm-acc:#8a6717;--pm-sel:#141414;--pm-sel-t:#fff;--pm-ease:cubic-bezier(.2,.8,.2,1)}
 [data-theme="dark"] .pp{--pm-bg:#1c1c1e;--pm-fill:rgba(255,255,255,.07);--pm-hair:rgba(255,255,255,.12);--pm-pill:rgba(255,255,255,.08);--pm-acc:#ecd48a;--pm-sel:linear-gradient(135deg,#f3dfa0,#c9a24a);--pm-sel-t:#141414}
 .pp-wrap{max-width:1240px;margin:0 auto;padding:22px 28px 0}
+.crumbs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px 4px;font-family:'Jost',sans-serif;font-size:14px;color:var(--text-muted)}
+.crumbs a:hover{color:var(--gold-d)}
+.crumbs span+span::before{content:"/";margin-right:8px;opacity:.5}
 .pp .pm{display:grid;grid-template-columns:1.05fr 1fr;border-radius:36px;overflow:hidden;background:var(--pm-bg);box-shadow:0 40px 90px -50px rgba(0,0,0,.45),0 0 0 1px var(--pm-hair)}
 .pp .pm-stage{position:relative;display:grid;place-items:center;min-height:560px;overflow:hidden;isolation:isolate;contain:paint;background:radial-gradient(120% 90% at 50% 40%,#fff 0%,#f5f5f5 60%,#ececec 100%)}
 [data-theme="dark"] .pp .pm-stage{background:radial-gradient(120% 90% at 50% 40%,#2b2b2b 0%,#202020 60%,#181818 100%)}
@@ -195,19 +198,27 @@ img{display:block;max-width:100%}
 
 <main class="pp">
   <div class="pp-wrap">
+    <nav class="crumbs" aria-label="Навігація">
+      <span><a href="/index.html">Головна</a></span><span><a href="/catalog.html">Каталог</a></span><span>{{BRAND}} {{NAME}}</span>
+    </nav>
+
     <div id="pBody">
-      <!-- Сюда JS вставит всю красоту -->
       <div class="pp-state">Завантаження...</div>
     </div>
   </div>
+
   <div class="pp-more"><a class="go" href="/catalog.html">Увесь каталог</a></div>
   <div class="pp-gap"></div>
 </main>
 
 <div class="toast" id="toast"></div>
 
-<!-- Данные товара от генератора -->
 <script type="application/json" id="productData">{{PRODUCT_JSON}}</script>
+
+<script src="/site-data.js?v=2"></script>
+<script src="/menu.js?v=3"></script>
+<script src="/contact.js?v=3"></script>
+<script src="/footer.js?v=2"></script>
 
 <script>
 (function () {
@@ -215,7 +226,6 @@ img{display:block;max-width:100%}
   var $ = function (s) { return document.querySelector(s); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   
-  // Данные
   var data = null;
   try { var raw = $("#productData").textContent.trim(); if (raw && raw.indexOf("{{") !== 0) data = JSON.parse(raw); } catch (e) { console.warn(e); }
   if (!data || !data.id) { $("#pBody").innerHTML = '<div class="pp-state">Товар не знайдено</div>'; return; }
@@ -310,13 +320,11 @@ img{display:block;max-width:100%}
     return (d > 0 ? "<s>" + price + " грн</s>" : "") + '<span style="color:' + (d > 0 ? "#e53935" : "var(--text)") + '">' + finalOf(price, d) + " грн</span>";
   }
 
-  // Счётчики корзины
   var cart = JSON.parse(localStorage.getItem('cart') || '[]');
   var likes = JSON.parse(localStorage.getItem('likes') || '[]');
   var cN = $("#cartN"); if(cN) { cN.textContent = cart.reduce((s,i)=>s+(i.qty||1),0); cN.classList.toggle('show', cart.length > 0); }
   var lN = $("#likeN"); if(lN) { lN.textContent = likes.length; lN.classList.toggle('show', likes.length > 0); }
 
-  // Клики
   document.addEventListener("click", function (e) {
     if (!cur) return;
     var chip = e.target.closest(".pm-chips .chip");
@@ -340,7 +348,6 @@ img{display:block;max-width:100%}
     }
   });
 
-  // Фото флакона
   function fit(i) {
     var st = i.closest(".pm-stage"); if (!st) return;
     i.style.width = "80%"; i.style.left = "10%"; i.style.top = "15%";
