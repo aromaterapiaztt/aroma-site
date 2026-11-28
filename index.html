@@ -1447,7 +1447,6 @@ img{display:block;max-width:100%}
 <script src="contact.js?v=3"></script>
 <script src="footer.js?v=2"></script>
 <script src="np.js?v=1"></script>
-<script src="modal.js?v=2"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, query, where, limit, getDocs, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -2061,7 +2060,7 @@ const PM = ProductModal.init({
 });
 function card(p){ return PM.card(p); }
 function openProduct(id, ev) {
-  window.location.href = '/product.html?product=' + id; 
+  window.location.href = '/product/' + id + '.html'; // Ссылка на страницу
 }
 
 /* ===== Головна: кеш миттєво → свіжі дані з раннього запиту (або SDK) → без стрибків верстки ===== */
