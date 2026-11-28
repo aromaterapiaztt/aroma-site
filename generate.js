@@ -41,12 +41,9 @@ async function main() {
 
   const outDir = path.join(__dirname, "product");
   if (!fs.existsSync(outDir)) fs.mkdirSync(outDir);
-  /* прибираємо старі сторінки, щоб приховані/видалені товари не лишались на сайті */
-  for (const f of fs.readdirSync(outDir)) {
-    if (f.endsWith(".html")) fs.unlinkSync(path.join(outDir, f));
-  }
-
   const snapshot = await db.collection("products").get();
+  if (snapshot.empty) throw new Error("Колекція products порожня — нічого не генеруємо, старі сторінки не чіпаємо");
+  const written = new Set();
   let count = 0;
   const sitemapUrls = [];
 
@@ -140,8 +137,14 @@ async function main() {
     if (left) console.warn(`⚠ ${fileName}: не замінено ${[...new Set(left)].join(", ")}`);
 
     fs.writeFileSync(path.join(outDir, fileName), html);
+    written.add(fileName);
     sitemapUrls.push(pageUrl);
     count++;
+  }
+
+  /* прибираємо сторінки прихованих/видалених товарів — тільки після успішної генерації */
+  for (const f of fs.readdirSync(outDir)) {
+    if (f.endsWith(".html") && !written.has(f)) fs.unlinkSync(path.join(outDir, f));
   }
 
   const staticUrls = [
