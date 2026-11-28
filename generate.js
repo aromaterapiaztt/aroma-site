@@ -33,8 +33,7 @@ async function main() {
     const name = p.name || "Аромат";
     const isCosmetic = p.isCosmetics || p.category === "cosmetics";
     
-    let priceStr = "", sizesHtml = "";
-    
+    let priceStr = "";
     if (isCosmetic) {
       priceStr = p.finalPrice || p.price || 0;
     } else if (p.sizes && p.sizes.length) {
@@ -54,7 +53,6 @@ async function main() {
       "offers": { "@type": "Offer", "url": pageUrl, "priceCurrency": "UAH", "price": priceStr, "availability": "https://schema.org/InStock", "seller": { "@type": "Organization", "name": "Aromaterapia ZT" } }
     };
 
-    // Вот здесь самое главное: мы передаем ПОЛНЫЙ JSON товара в шаблон
     const productJson = JSON.stringify(p).replace(/</g, '\\u003c');
 
     let html = fs.readFileSync(path.join(__dirname, "product-template.html"), "utf8");
@@ -68,7 +66,7 @@ async function main() {
                .replace(/{{NOTES}}/g, esc(p.notes || ""))
                .replace(/{{JSON_LD}}/g, JSON.stringify(jsonLd))
                .replace(/{{URL}}/g, pageUrl)
-               .replace(/{{PRODUCT_JSON}}/g, productJson); // Вот это закидывает данные в скрипт
+               .replace(/{{PRODUCT_JSON}}/g, productJson);
 
     fs.writeFileSync(path.join(outDir, fileName), html);
     sitemapUrls.push(pageUrl);
