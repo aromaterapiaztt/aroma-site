@@ -176,6 +176,8 @@ var CSS2 = `
 
   var CSS = CSS0 + "\n" + [
     ".card,.card .info{min-width:0}",
+    ".name .name-a{color:inherit;text-decoration:none}",
+    ".name .name-a:hover{color:var(--gold-d)}",
     ".bn-row{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%}",
     ".bn-row .brand-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
     ".cn{flex:none;display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid var(--gold);color:#8a6717;font-family:'Jost',sans-serif;font-weight:500;font-size:10px;line-height:1.35;letter-spacing:1.1px;text-transform:uppercase;white-space:nowrap}",
@@ -207,6 +209,14 @@ var CSS2 = `
     if (/extrait|екстракт|экстракт/.test(l)) return "Extrait";
     if (/^parfum$|^perfume$|^парфум/.test(l)) return "Parfum";
     return c.length > 16 ? c.slice(0, 15) + "…" : c;
+  }
+
+  /* ---------- окрема сторінка товару: /product/<slug>-<id>.html (так само, як у generate.js) ---------- */
+  function slugify(t) {
+    return String(t).toLowerCase().replace(/[^a-z0-9\u0400-\u04FF]+/g, "-").replace(/^-+|-+$/g, "").substring(0, 60);
+  }
+  function productUrl(p) {
+    return "/product/" + encodeURI(slugify(p.name || p.id || "") + "-" + p.id + ".html");
   }
 
   function p0text(p) { return p && p.isCosmetics ? "Подивись цей товар:" : "Подивись цей аромат:"; }
@@ -379,13 +389,25 @@ var CSS2 = `
         "</div>" +
         '<div class="info">' +
           brandRow(p) +
-          '<div class="name" data-open="' + oid + '">' + esc(p.name) + "</div>" +
+          '<div class="name"><a class="name-a" href="' + esc(productUrl(p)) + '">' + esc(p.name) + "</a></div>" +
           buy +
         "</div></article>";
     }
 
     /* ---------- модалка ---------- */
-    function open(id) {
+    function goTo(p, replace) {
+      var url = productUrl(p);
+      if (replace) location.replace(url); else location.href = url;
+    }
+    /* клік по картці: відкриваємо окрему сторінку товару (Ctrl/Cmd/середня кнопка — нова вкладка) */
+    function open(id, ev) {
+      var p = PR[id];
+      if (!p) { openById(id); return; }
+      if (ev && (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button === 1)) { window.open(productUrl(p), "_blank", "noopener"); return; }
+      goTo(p);
+    }
+    /* стара модалка (більше не використовується, лишена про запас) */
+    function openModal(id) {
       var p = PR[id]; if (!p) return;
 
       try {
@@ -468,15 +490,15 @@ var CSS2 = `
     }
 
     /* відкрити за ID: з пам'яті сторінки, а якщо немає — підтягнути з бази */
-    async function openById(id) {
+    async function openById(id, replace) {
       if (!id) return false;
-      if (PR[id]) { open(id); return true; }
+      if (PR[id]) { goTo(PR[id], replace); return true; }
       if (!ctx.getDoc || !ctx.doc || !ctx.db) return false;
       try {
         var s = await ctx.getDoc(ctx.doc(ctx.db, "products", id));
         if (s.exists() && isReady(s.data())) {
           PR[id] = prep(Object.assign({ id: id }, s.data()), norm);
-          open(id);
+          goTo(PR[id], replace);
           return true;
         }
         console.warn("Товар не знайдено:", id);
@@ -585,7 +607,7 @@ var CSS2 = `
 
     function fromUrl() {
       var id = new URLSearchParams(window.location.search).get("product");
-      if (id) openById(id);
+      if (id) openById(id, true);   /* старі посилання ?product=ID ведуть на нову сторінку */
     }
     window.addEventListener("popstate", function () {
       var m = $("#prodM");
