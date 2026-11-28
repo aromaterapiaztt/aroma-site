@@ -65,7 +65,7 @@ async function main() {
     const image = abs(p.image || (p.gallery || []).find(Boolean));
 
     const fileName = slugify(name || p.id) + "-" + p.id + ".html";
-    const pageUrl = `${SITE}/product/${fileName}`;
+    const pageUrl = `${SITE}/product/${encodeURI(fileName)}`;
 
     /* мінімальна ціна зі знижкою (для title/description/JSON-LD) */
     let price = 0;
