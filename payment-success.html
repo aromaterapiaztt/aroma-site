@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<script src="/appcheck-key.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Оплата</title></head>
+<body style="text-align:center;padding:50px;font-family:sans-serif;">
+  <h2 id="title">Перевіряємо оплату...</h2>
+  <p id="msg">Зачекайте, будь ласка.</p>
+  <p><a href="/catalog.html" id="back" style="display:none">Повернутися до каталогу</a></p>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
+import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyD4avjwc-MnXeQAmBgNdF2t-bb8t4l9EI0",
+  authDomain: "aromaterapia-826b9.firebaseapp.com",
+  projectId: "aromaterapia-826b9",
+  storageBucket: "aromaterapia-826b9.firebasestorage.app",
+  messagingSenderId: "788868737116",
+  appId: "1:788868737116:web:877eea1fefe35058081e99"
+});
+/* Невидима капча (Firebase App Check + reCAPTCHA Enterprise) */
+try{ if(window.APPCHECK_KEY) initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(window.APPCHECK_KEY), isTokenAutoRefreshEnabled: true }); }catch(e){ console.warn("appcheck", e); }
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const orderId = new URLSearchParams(location.search).get("order_id");
+
+function paid(){
+  /* запам'ятовуємо покупку — notify.js покаже сповіщення, налаштоване в адмінці */
+  try{ const k="ntf2_buys", a=JSON.parse(localStorage.getItem(k)||"[]"); if(!a.some(x=>x&&x.o===orderId)){ a.push({o:orderId,t:Date.now()}); localStorage.setItem(k,JSON.stringify(a.slice(-20))); } }catch(e){}
+  $("title").innerText = "Дякуємо за покупку!";
+  $("msg").innerText = "Замовлення успішно оплачено. Ми скоро зв'яжемося з вами.";
+  $("back").style.display = "inline";
+}
+
+if(!orderId){
+  $("title").innerText = "Помилка";
+  $("msg").innerText = "Немає ID замовлення.";
+} else {
+  const timer = setTimeout(()=>{
+    $("title").innerText = "Оплата обробляється";
+    $("msg").innerText = "Якщо ви вже оплатили, замовлення з'явиться найближчим часом.";
+    $("back").style.display = "inline";
+  }, 60000);
+
+  onSnapshot(doc(db,"orders",orderId), snap=>{
+    if(!snap.exists()){ $("title").innerText = "Помилка"; $("msg").innerText = "Замовлення не знайдено."; return; }
+    if(snap.data().status === "paid"){ clearTimeout(timer); paid(); }
+  });
+}
+</script>
+<script src="notify.js?v=4" defer></script>
+</body>
+</html>

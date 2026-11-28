@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /lk.html
+Disallow: /payment-success.html
+
+Sitemap: https://aromaterapiazt.com/sitemap.xml
