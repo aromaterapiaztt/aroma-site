@@ -222,10 +222,47 @@ img{display:block;max-width:100%}
 <script type="application/json" id="productData">{{PRODUCT_JSON}}</script>
 
 <!-- Меню, кнопка звʼязку і футер сайту (порядок важливий, без defer) -->
-<script src="/site-data.js?v=2"></script>
-<script src="/menu.js?v=3"></script>
-<script src="/contact.js?v=3"></script>
-<script src="/footer.js?v=2"></script>
+<script>
+  // Рисуем шапку и меню прямо здесь, чтобы они были на странице товара
+  document.addEventListener('DOMContentLoaded', function() {
+    // Меню
+    const pills = document.getElementById('pills');
+    if (pills) {
+      pills.innerHTML = `
+        <a class="pill" href="/index.html">Головна</a>
+        <a class="pill" href="/catalog.html">Каталог</a>
+        <a class="pill" href="/new.html">Новинки</a>
+        <a class="pill" href="/best.html">Бестселери</a>
+        <a class="pill" href="/personal.html">Персональний підбір</a>
+        <a class="pill" href="/meet.html">Зустрічі</a>
+        <a class="pill" href="/certificate.html">Сертифікати</a>
+        <a class="pill" href="/about.html">Про нас</a>
+        <a class="pill" href="/pay.html">Оплата і доставка</a>
+      `;
+    }
+
+    // Корзина и избранное (счётчики)
+    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    const likes = JSON.parse(localStorage.getItem('likes') || '[]');
+    const cartCount = cart.reduce((s, i) => s + (i.qty || 1), 0);
+    const likeCount = likes.length;
+
+    const cartN = document.getElementById('cartN');
+    if (cartN) { cartN.textContent = cartCount; cartN.style.display = cartCount > 0 ? 'grid' : 'none'; }
+    const likeN = document.getElementById('likeN');
+    if (likeN) { likeN.textContent = likeCount; likeN.style.display = likeCount > 0 ? 'grid' : 'none'; }
+
+    // Тема
+    const themeBtn = document.getElementById('themeBtn');
+    if (themeBtn) {
+      themeBtn.onclick = function() {
+        const isDark = document.body.getAttribute('data-theme') === 'dark';
+        if (isDark) document.body.removeAttribute('data-theme'); else document.body.setAttribute('data-theme', 'dark');
+        localStorage.setItem('theme', isDark ? 'light' : 'dark');
+      };
+    }
+  });
+</script>
 
 <script>
 (function () {
